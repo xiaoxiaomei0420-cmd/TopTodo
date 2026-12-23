@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+build/electron-zips/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local environment & mirror config
+.env
+.env.*
+.npmrc
+*.log
+npm-debug.log*
+
+# Local backups, drafts, prototypes, promo media & internal scripts
+backups/
+promo-video/
+sleigh-proto/
+tools/
+*.mp4
+预览-*.html
+2026年终总结_口播稿*.md
+交接说明.md
+打包新版本.command

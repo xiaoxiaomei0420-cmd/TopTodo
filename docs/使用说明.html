@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>刘海待办 · 使用说明</title>
+<style>
+:root{color-scheme:light;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea;--soft:#f5f5f7;--acc:#c98a00}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:56px 28px 96px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--mute);margin:0 0 32px;font-size:16px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 40px}
+nav.toc a{font-size:13px;color:var(--ink);text-decoration:none;background:var(--soft);border-radius:99px;padding:5px 12px}
+nav.toc a:hover{background:#ebebef}
+h2{font-size:21px;margin:48px 0 12px;padding-top:8px;border-top:1px solid var(--line)}
+h3{font-size:16px;margin:24px 0 6px}
+p{margin:8px 0}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:12.5px}
+td:first-child{white-space:nowrap;font-weight:600;width:120px}
+code,kbd{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:5px;padding:2px 6px}
+pre{background:#1d1d1f;color:#f5f5f7;border-radius:12px;padding:14px 16px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.note{background:#fff8e6;border:1px solid #f3dfa6;border-radius:12px;padding:12px 16px;margin:14px 0;font-size:14px}
+.note b{color:#8a5a00}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:38px;margin:14px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.tools div{border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.tools b{display:block}
+.tools span{color:var(--mute);font-size:13px}
+footer{margin-top:56px;color:var(--mute);font-size:13px}
+</style></head>
+<body><main>
+<h1>刘海待办 · 使用说明</h1>
+<p class="lede">住在 Mac 刘海里的待办和笔记。开会、临时想到的记一句，周五帮你整理成周报；电脑上的 AI 干完活，刘海会提醒你。</p>
+<nav class="toc"><a href="#install">安装</a><a href="#basic">日常怎么用</a><a href="#ai">AI 完成提醒</a><a href="#report">周报和 AI 润色</a><a href="#data">数据和备份</a><a href="#faq">常见问题</a></nav>
+
+<h2 id="install">一、安装</h2>
+<ol class="steps">
+<li><b>选对安装包。</b>点屏幕左上角苹果图标 → 关于本机，看「芯片」那一行：写着 Apple M1/M2/M3/M4 的装 <code>arm64</code> 版，写着 Intel 的装 <code>x64</code> 版。</li>
+<li><b>拖进「应用程序」。</b>双击 DMG，把「NotchTodo」拖到旁边的「应用程序」文件夹。</li>
+<li><b>第一次打开会被系统拦一下。</b>这个 App 没有经过苹果公证，系统会提示「无法验证开发者」或「已损坏」。打开「终端」（按 <kbd>⌘ 空格</kbd> 搜「终端」），粘贴下面这行回车，再打开 App 就好了。只需要做一次：
+<pre>xattr -dr com.apple.quarantine /Applications/NotchTodo.app</pre></li>
+<li><b>开始用。</b>打开后它不会出现在程序坞里，而是贴在屏幕顶部的刘海上。点一下刘海就展开，菜单栏右侧也有一个小刘海图标。没有刘海的 Mac 会在屏幕顶部中间显示一个小黑条。</li>
+</ol>
+<div class="note"><b>第一次打开看到的是示例内容</b>，随便点着试。准备正式用了，到左下角齿轮 → 「清空示例」，你自己加的东西不会被清掉。</div>
+
+<h2 id="basic">二、日常怎么用</h2>
+<table>
+<tr><th>想做什么</th><th>怎么做</th></tr>
+<tr><td>展开 / 收起</td><td>点刘海；或在任何地方按 <kbd>⌥ 空格</kbd>。按 Esc、点面板外面都会收起</td></tr>
+<tr><td>记一件要做的事</td><td>「工作」页底部输入框直接写，比如「明天下午 3 点 对方案 #官网改版」。时间会自动识别，<code>#</code> 选项目，<code>@</code> 选人</td></tr>
+<tr><td>改 / 删</td><td>鼠标移到条目上，右边会出现小笔（改）和垃圾桶（删）。删错了点底部的「撤销」</td></tr>
+<tr><td>改时间</td><td>点条目上的时间，或「＋时间」</td></tr>
+<tr><td>配图</td><td>在输入框里直接 <kbd>⌘ V</kbd> 粘贴图片，回车保存。鼠标移到缩略图上看大图</td></tr>
+<tr><td>笔记</td><td>左边「笔记」，开会内容、临时想到的记一句，每条带写下的时间。真要处理的点「转待办」变成今天要做的事；带上 <code>#项目名</code> 的笔记，周五会写进周报「进展与记录」那一栏。需要的话可以给某条笔记设个提醒</td></tr>
+<tr><td>生活</td><td>生活待办：可以分类（点「编辑」改分类名、加删分类），待办能设时间、贴图</td></tr>
+<tr><td>链接</td><td>常用网站按分类放好，点一下用浏览器打开</td></tr>
+<tr><td>设置</td><td>左下角齿轮：改叫法（比如把「工作」改成「学习」）、公司周报链接、开机自动启动、清空示例</td></tr>
+</table>
+<p><b>到点提醒：</b>待办前 10 分钟、每周五 16:00（写周报），刘海会提醒你，点一下直接进对应的页面。</p>
+<p><b>学生用：</b>设置里点「改用学习叫法」，工作 → 学习、项目 → 课程、周报 → 学习回顾，内容不用重来。</p>
+
+<h2 id="ai">三、AI 完成提醒</h2>
+<p>你在电脑上用 AI 写代码、做事时，它做完了，刘海会往下长出一张卡片：第一行「Codex ✓ 完成了」（需要你确认时是「等你确认」），第二行是那个任务的一句话和文件夹名。同时有好几个任务时，卡片右边有个「+N」，一条显示完自动接下一条；鼠标停在卡片上，它就不会自己收回去。点这条提示会把那个 AI 工具切回前台；切不过去就打开「AI 助手」页。</p>
+
+<h3>支持哪些工具</h3>
+<div class="tools">
+<div><b>Claude Code</b><span>终端里的 claude，以及 VS Code / Cursor 里的插件</span></div>
+<div><b>Codex</b><span>终端里的 codex 和 Codex 桌面 App</span></div>
+<div><b>Gemini CLI</b><span>终端里的 gemini</span></div>
+<div><b>Antigravity</b><span>Google 的桌面 App，网上常叫「Gemini 桌面版」。只支持「完成了」，不支持「等你确认」</span></div>
+</div>
+<p>别的工具（Aider、opencode、自己写的脚本……）也能接，看<a href="其他AI工具怎么接入.html">《其他 AI 工具怎么接入》</a>。</p>
+
+<h3>怎么开（三步）</h3>
+<ol class="steps">
+<li><b>接入。</b>展开刘海 → 左边点「AI 助手」（第一次会有个小红点）。页面最上面会列出这台电脑上找到的工具，点「一键接入」。它会在那个工具的设置里加一句「做完了通知刘海」，改之前自动备份，随时能在同一页点「移除」改回去。</li>
+<li><b>重开那个工具。</b>把它完全退出（<kbd>⌘ Q</kbd>，不是关窗口）再打开，它才会读到新设置。终端里的就关掉终端窗口重开。</li>
+<li><b>试一下。</b>让它做件小事，比如「说一句你好」。做完后把刘海收起来，看两边有没有长出「✓ 完成了」。「AI 助手」页的「最近完成」里也会多一条。</li>
+</ol>
+<p>只想看看提醒长什么样？「AI 助手」页里点「试一下刘海提醒」。</p>
+<div class="note"><b>放心：</b>提醒只在你自己的电脑里传（127.0.0.1），不会上传任何内容，也不会读你的代码。</div>
+
+<h3>接了没反应？</h3>
+<ul>
+<li>那个工具重开了吗？接入前就开着的窗口读不到新设置。</li>
+<li>面板展开着的时候不会弹刘海提醒，记录照样进「最近完成」。</li>
+<li>「AI 助手」页底部要是有红字「提醒接口没启动」，说明端口被占用了，重启一下刘海待办。</li>
+<li>还不行：在「AI 助手」页对那个工具点「移除」再「接入」一次。</li>
+</ul>
+
+<h2 id="report">四、周报和 AI 润色</h2>
+<ol>
+<li>平时记的待办会按「项目」（# 后面那个）攒着，做完的就是周报素材。周五下午会提醒你写周报。</li>
+<li>「工作 → 周报」：先确认几条没归类的记录，再点生成，得到一份草稿，可以直接改。</li>
+<li>点「复制」贴到公司的周报系统里；设置里填了公司周报链接的话，可以一键「复制并打开」。</li>
+<li>想让措辞更顺：设置 → AI 润色，选一家服务商（DeepSeek、通义、Kimi 等），填自己的 API Key，回到周报页点「AI 润色」。只会把这份草稿发给你选的服务商，润色完不满意可以「恢复原文」。</li>
+<li>每周一自动开新的一周，往期的在周报页右上「往期周报」里，点开还能继续改。</li>
+</ol>
+
+<h2 id="data">五、数据和备份</h2>
+<ul>
+<li>所有内容都只存在你自己的电脑上，不联网同步。</li>
+<li>位置：<code>~/Library/Application Support/NotchTodo/</code>，每天自动备份一份，保留 7 天。设置里的「打开文件夹」或菜单栏图标里的「打开数据文件夹」能直接打开。</li>
+<li>换电脑：把这个文件夹整个复制过去。（AI 润色的 Key 是加密存的，换电脑要重新填。）</li>
+<li>卸载：菜单栏图标 → 退出，把「应用程序」里的 NotchTodo 拖进废纸篓。想连数据一起删，再删掉上面那个文件夹。</li>
+</ul>
+
+<h2 id="faq">六、常见问题</h2>
+<h3>按 ⌥ 空格 没反应</h3>
+<p>可能被输入法或别的启动器占了。直接点刘海一样能用。</p>
+<h3>刘海上什么都没有</h3>
+<p>看菜单栏右边有没有小刘海图标，有的话点它 → 「展开 / 收起」。没有的话说明 App 没在运行，从「应用程序」里再打开一次。</p>
+<h3>想让它开机自动启动</h3>
+<p>菜单栏小刘海图标 → 勾上「开机自动启动」。设置里也有这个开关。</p>
+<h3>外接显示器上看不到</h3>
+<p>它只显示在「主显示器」上。系统设置 → 显示器里可以改哪块是主显示器。</p>
+
+<footer>在 App 里随时可以重新打开这份说明：左下角齿轮 → 使用说明，或菜单栏小刘海图标 → 使用说明。</footer>
+</main></body></html>

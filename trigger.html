@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><style>
+/* 刘海浮窗。平时就是一块和物理刘海同尺寸的黑块（内缩 1pt 藏进刘海，避免边缘鼓出来）；
+   AI 完成提醒时窗口被主进程放大到 380×（菜单栏+64），黑块从刘海形状往下长成一张卡片。
+   形变全部用 clip-path 做，窗口尺寸由主进程瞬时切换。 */
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;cursor:pointer;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;
+  --nw:183px;--mb:31px;--body:64px;--c:#FFCB45;--sc:#7EE08A}
+.island{position:absolute;inset:0}
+.hit{all:unset;position:absolute;inset:0;cursor:pointer;background:transparent;-webkit-tap-highlight-color:transparent}
+.hit:focus-visible{outline:none}
+/* 黑块：默认无 transition，避免主进程 setBounds 改窗口尺寸时二次触发过渡动画闪黑影；
+   物理刘海屏收起态直接全透明（硬件刘海本身就是黑的），只在提醒态显示并做形变。 */
+.shell{position:absolute;inset:0;background:#000;pointer-events:none;
+  clip-path:inset(0 calc(50% - var(--nw)/2) calc(100% - var(--mb)) calc(50% - var(--nw)/2) round 0 0 11px 11px)}
+body.native:not(.active) .shell{opacity:0}
+body.anim .shell{transition:clip-path .2s cubic-bezier(.22,1,.36,1)}
+body.anim.grow .shell{clip-path:inset(0 0 0 0 round 0 0 16px 16px);transition:clip-path .26s cubic-bezier(.22,1,.36,1)}
+body.grow .shell{clip-path:inset(0 0 0 0 round 0 0 16px 16px)}
+body.no-anim .shell,body.no-anim .card,body.no-anim .hit{transition:none!important}
+/* 卡片：贴在刘海下面，图标 + 两行字 + 排队角标 */
+.card{position:absolute;left:0;right:0;top:var(--mb);height:var(--body);box-sizing:border-box;
+  display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:12px;
+  padding:0 16px 2px;color:#F5F5F5;opacity:0;transform:translateY(-4px);visibility:hidden;
+  transition:opacity .14s ease,transform .14s ease,visibility 0s linear .14s}
+body.shown .card{opacity:1;transform:none;visibility:visible;
+  transition:opacity .14s ease .08s,transform .14s ease .08s,visibility 0s}
+.ico{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.08);display:grid;place-items:center;color:var(--sc)}
+.ico svg{width:18px;height:18px}
+.ico .clk{display:none}
+body.wait .ico .ck{display:none}
+body.wait .ico .clk{display:block}
+.copy{display:grid;row-gap:1px;min-width:0}
+.tt{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:18px;white-space:nowrap;overflow:hidden}
+.tt b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:none}
+.st{color:var(--sc);font-weight:600;flex:none}
+.dt{font-size:11px;line-height:16px;color:#A1A1A1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dt b{font-weight:600;color:#F5F5F5}
+.q{min-width:26px;height:18px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.1);
+  color:#A1A1A1;font-size:11px;font-weight:500;line-height:18px;text-align:center}
+@media (prefers-reduced-motion:reduce){.shell,.card{transition:none!important}}
+</style></head><body>
+<div class="island" id="island">
+  <div class="shell"></div>
+  <button class="hit" id="hit" aria-label="点击刘海展开待办"></button>
+  <div class="card" id="card" role="button" aria-live="polite">
+    <span class="ico">
+      <svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7"/></svg>
+      <svg class="clk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3.2 2"/></svg>
+    </span>
+    <span class="copy">
+      <span class="tt"><i class="dot"></i><b class="nm"></b><span class="st"></span></span>
+      <span class="dt"></span>
+    </span>
+    <span class="q" id="q" hidden></span>
+  </div>
+</div>
+<script src="trigger.js"></script></body></html>

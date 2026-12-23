@@ -1,0 +1,33 @@
+// 页面和主进程之间的安全桥，只开放下面这几个功能
+const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('notchAPI', {
+  isApp: true,
+  skipOnboard: ipcRenderer.sendSync('notch:skip-onboard'),
+  prepareOpen: () => ipcRenderer.invoke('notch:prepare-open'),
+  setPanelOpen: (open, closeDelay) => ipcRenderer.send('notch:panel-open', !!open, closeDelay),
+  onGeometry: (fn) => ipcRenderer.on('notch:geometry', (e, geometry) => fn(geometry)),
+  aiSaveKey: (options) => ipcRenderer.invoke('notch:ai-key', options),
+  aiKeyStatus: (baseURL) => ipcRenderer.invoke('notch:ai-status', baseURL),
+  aiPolish: (options) => ipcRenderer.invoke('notch:ai-polish', options),
+  aiModels: (options) => ipcRenderer.invoke('notch:ai-models', options),
+  aiTest: (options) => ipcRenderer.invoke('notch:ai-test', options),
+  onAIDelta: (fn) => { ipcRenderer.removeAllListeners('notch:ai-delta'); ipcRenderer.on('notch:ai-delta', (e, whole) => fn(whole)); },
+  agentStatus: () => ipcRenderer.invoke('notch:agent-status'),
+  agentHook: (tool, on) => ipcRenderer.invoke('notch:agent-hook', { tool, on: !!on }),
+  agentScan: () => ipcRenderer.invoke('notch:agent-scan'),
+  agentTest: () => ipcRenderer.send('notch:agent-test'),
+  onAgent: (fn) => ipcRenderer.on('notch:agent', (e, ev) => fn(ev)),
+  onAgentOpen: (fn) => ipcRenderer.on('notch:agent-open', (e, ev) => fn(ev)),
+  picturesDir: ipcRenderer.sendSync('notch:pictures'),
+  savePic: (data) => ipcRenderer.invoke('notch:save-pic', { data }),
+  load: () => ipcRenderer.invoke('notch:load'),
+  save: (obj) => ipcRenderer.send('notch:save', obj),
+  setInteractive: (on) => ipcRenderer.send('notch:interactive', !!on),
+  onToggle: (fn) => ipcRenderer.on('notch:toggle', () => fn()),
+  onBlur: (fn) => ipcRenderer.on('notch:blur', () => fn()),
+  openData: () => ipcRenderer.send('notch:open-data'),
+  openDoc: (name) => ipcRenderer.send('notch:open-doc', String(name || 'guide')),
+  getLogin: () => ipcRenderer.invoke('notch:get-login'),
+  setLogin: (on) => ipcRenderer.send('notch:set-login', !!on),
+  quit: () => ipcRenderer.send('notch:quit')
+});
