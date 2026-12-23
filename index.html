@@ -789,9 +789,23 @@ kbd{font-family:var(--num);font-size:11px;background:var(--raise2);padding:2px 7
 .lcname:focus{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
 
 
-/* 链接：分类卡片一起展示 */
-.lkboard{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-items:start}
-.lkgroup{background:var(--raise);border-radius:14px;padding:10px 10px 6px;min-width:0}
+/* 链接：分类卡片两列自适应瀑布流展示，消除下方参差空隙 */
+.lkboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.lkcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.lkgroup{background:var(--raise);border-radius:14px;padding:10px 10px 6px;min-width:0;border:1px solid transparent;transition:border-color .16s ease,background-color .16s ease}
+.lkgroup.drop-on{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--raise2) 84%,var(--accent) 6%)}
+.lk.dragging{opacity:.22;transition:opacity .12s ease}
+body.lk-dragging,body.lk-dragging *{cursor:grabbing!important;user-select:none!important}
+body.lk-dragging .lkops{opacity:0!important;pointer-events:none!important}
+.lk-ghost{position:fixed;left:0;top:0;z-index:9999;pointer-events:none;list-style:none;margin:0;padding:0;border-radius:10px;background:#222328;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 12px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);will-change:transform;opacity:.96}
+.lk-ghost a{display:flex;align-items:center;gap:9px;padding:6px;border-radius:9px;color:var(--text);text-decoration:none;min-width:0}
+.lk-ghost i{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-weight:700;color:#000;font-size:12px;flex:none}
+.lk-ghost i img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+.lk-ghost span{min-width:0;display:flex;flex-direction:row;align-items:baseline;gap:8px}
+.lk-ghost b{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-ghost small{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lk-drop-line{position:fixed;height:2px;border-radius:99px;background:var(--accent);box-shadow:0 0 8px color-mix(in srgb,var(--accent) 75%,transparent);pointer-events:none;z-index:9998;transition:top .07s ease,left .07s ease,width .07s ease}
+.lk-drop-line::before{content:'';position:absolute;left:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
 .lkg-h{display:flex;align-items:center;gap:6px;padding:0 4px 6px}
 .lkg-h b{font-size:13px;font-weight:600}
 .lkg-h .inedit{font-size:13px;padding:2px 6px;flex:0 1 160px}
@@ -1923,6 +1937,7 @@ function agentsVisible(){
 const LK_COLORS=['#7AA7FF','#FF9466','#C9A0FF','#5ED6C4','#F57FA8','#B5D86A','#FFCB45'];
 const LK_NAMES=[[/alidocs\.dingtalk|docs\.dingtalk/,'钉钉文档'],[/dingtalk/,'钉钉'],[/feishu\.cn|larksuite/,'飞书文档'],[/docs\.qq\.com/,'腾讯文档'],[/yuque\.com/,'语雀'],[/figma\.com/,'Figma'],[/notion\.(so|site)/,'Notion'],[/github\.com/,'GitHub'],[/docs\.google/,'Google 文档'],[/mp\.weixin|weixin\.qq/,'公众号后台'],[/xiaohongshu/,'小红书'],[/douyin/,'抖音'],[/bilibili/,'B站'],[/zhihu/,'知乎'],[/music\.163/,'网易云音乐'],[/kdocs\.cn|wps\.cn/,'金山文档'],[/shimo\.im/,'石墨文档']];
 function lkGuessName(u){const h=lkHost(u);for(const [re,n] of LK_NAMES)if(re.test(h))return n;
+  if(/^\d+(\.\d+){3}$/.test(h)||h==='localhost')return h;
   const parts=h.split('.'),base=parts.length>2&&/^(com|net|org|gov|edu)$/.test(parts.at(-2))?parts.at(-3):parts.at(-2)||h;return base?base[0].toUpperCase()+base.slice(1):h}
 const lkHost=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
 const lkColor=u=>{const h=lkHost(u);let n=0;for(const c of h)n=(n*31+c.charCodeAt(0))>>>0;return LK_COLORS[n%LK_COLORS.length]};
@@ -1937,27 +1952,169 @@ notch.addEventListener('error',e=>{const img=e.target;if(img.matches?.('.lk i im
 const d0=q=>expanded.querySelector(q);
 function linksHTML(){
   const L=S.links;
-  return `<div class="lkboard">${L.cats.map(c=>{const items=L.items.filter(x=>x.cat===c.id);
-    return `<section class="lkgroup" aria-label="${esc(c.text)}">
+  const cols=[[],[]],h=[0,0];
+  const put=(html,weight)=>{const i=h[0]<=h[1]?0:1;cols[i].push(html);h[i]+=weight};
+  L.cats.forEach(c=>{const items=L.items.filter(x=>x.cat===c.id);
+    const card=`<section class="lkgroup" data-cat="${c.id}" aria-label="${esc(c.text)}">
       <div class="lkg-h"><b data-edit="lkcat" data-id="${c.id}">${esc(c.text)}</b><span class="tn">${items.length}</span><span class="rfill"></span><button class="lkg-btn ed" data-act="lkcatren" data-id="${c.id}" aria-label="改分类名 ${esc(c.text)}">${PEN}</button><button class="lkg-btn del" data-act="lkcatdel" data-id="${c.id}" aria-label="删除分类 ${esc(c.text)}">${TRASH}</button><button class="lkg-btn add" data-act="lkadd" data-id="${c.id}" aria-label="在「${esc(c.text)}」里添加网站">＋</button></div>
-      ${L.adding===c.id?`<input class="lkin2" id="lkadd-${c.id}" data-cat="${c.id}" autocomplete="off" spellcheck="false" aria-label="添加网站" placeholder="粘贴网址，或「名称 网址」，回车">`:''}
-      <ul class="lkrows">${items.map(x=>L.editing===x.id?`<li class="lk lkedit"><div class="lkef" data-id="${x.id}"><label><span>名称</span><input class="lke lke-n" data-id="${x.id}" value="${esc(x.text)}" autocomplete="off" spellcheck="false" aria-label="网站名称"></label><label><span>网址</span><input class="lke lke-u" data-id="${x.id}" value="${esc(x.u)}" autocomplete="off" spellcheck="false" aria-label="网址"></label><small>回车保存 · Esc 取消</small></div></li>`:`<li class="lk"><a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${linkIcon(x)}<span><b data-id="${x.id}">${esc(x.text)}</b><small>${esc(lkHost(x.u))}</small></span></a><span class="lkops"><button class="lkren" data-act="lkren" data-id="${x.id}" aria-label="修改 ${esc(x.text)}">${PEN}</button><button class="xdel" data-act="xdel" data-k="link" data-id="${x.id}" aria-label="删除 ${esc(x.text)}">${TRASH}</button></span></li>`).join('')||(L.adding===c.id?'':`<li class="empty sm">还没有网站，点右上角 ＋ 添加。</li>`)}</ul>
-    </section>`}).join('')}
-    ${L.newCat?`<section class="lkgroup lknew on"><input class="lkin2" id="lkcatnew" autocomplete="off" aria-label="新分类名称" placeholder="分类名，比如 学习、购物，回车"></section>`:`<button class="lkgroup lknew" data-act="lknewcat">＋ 新建分类</button>`}
-  </div>`;
+      ${L.adding===c.id?`<input class="lkin2" id="lkadd-${c.id}" data-cat="${c.id}" autocomplete="off" spellcheck="false" aria-label="添加网站" placeholder="粘贴网址，或「名称 网址」，回车或点空白处">`:''}
+      <ul class="lkrows">${items.map(x=>L.editing===x.id?`<li class="lk lkedit"><div class="lkef" data-id="${x.id}"><label><span>名称</span><input class="lke lke-n" data-id="${x.id}" value="${esc(x.text)}" autocomplete="off" spellcheck="false" aria-label="网站名称"></label><label><span>网址</span><input class="lke lke-u" data-id="${x.id}" value="${esc(x.u)}" autocomplete="off" spellcheck="false" aria-label="网址"></label><small>回车保存 · Esc 取消</small></div></li>`:`<li class="lk" data-link-id="${x.id}" data-cat="${c.id}"><a href="${esc(x.u)}" draggable="false" target="_blank" rel="noopener noreferrer">${linkIcon(x)}<span><b data-id="${x.id}">${esc(x.text)}</b><small>${esc(lkHost(x.u))}</small></span></a><span class="lkops"><button class="lkren" data-act="lkren" data-id="${x.id}" aria-label="修改 ${esc(x.text)}">${PEN}</button><button class="xdel" data-act="xdel" data-k="link" data-id="${x.id}" aria-label="删除 ${esc(x.text)}">${TRASH}</button></span></li>`).join('')||(L.adding===c.id?'':`<li class="empty sm">还没有网站，点右上角 ＋ 添加。</li>`)}</ul>
+    </section>`;
+    put(card,2+Math.max(1,items.length));
+  });
+  const newBtn=L.newCat?`<section class="lkgroup lknew on"><input class="lkin2" id="lkcatnew" autocomplete="off" aria-label="新分类名称" placeholder="分类名，比如 学习、购物，回车"></section>`:`<button class="lkgroup lknew" data-act="lknewcat">＋ 新建分类</button>`;
+  put(newBtn,2);
+  return `<div class="lkboard"><div class="lkcol">${cols[0].join('')}</div><div class="lkcol">${cols[1].join('')}</div></div>`;
 }
-function addLinkTo(inp){
+function addLinkTo(inp,fromBlur){
+  if(inp._submitted)return;
   const raw=inp.value.trim();if(!raw)return;
   const m=raw.match(/(https?:\/\/\S+|[\w-]+(\.[\w-]+)+\S*)/);
-  if(!m){toast('没找到网址，格式像「设计稿 figma.com」');return}
+  if(!m){if(!fromBlur)toast('没找到网址，格式像「设计稿 figma.com」');return}
+  inp._submitted=true;
   let u=m[1];if(!/^https?:/.test(u))u='https://'+u;
   const given=raw.replace(m[1],'').trim(),name=given||lkGuessName(u),id=nid();
-  S.links.items.push({id,cat:inp.dataset.cat,text:name,u});
-  if(given){renderBody();toast(`已添加「${name}」`);setTimeout(()=>$('#lkadd-'+inp.dataset.cat)?.focus(),20);return}
+  // 新加链接放在该分类最上面，紧贴顶部输入框，直接改名不用跳转视线
+  S.links.items.unshift({id,cat:inp.dataset.cat,text:name,u});
+  if(given){if(fromBlur)S.links.adding=null;renderBody();toast(`已添加「${name}」`);if(!fromBlur)setTimeout(()=>$('#lkadd-'+inp.dataset.cat)?.focus(),20);return}
   // 只贴了网址：先猜一个名字，并直接进入改名，回车确认或直接改成自己的叫法
   S.links.adding=null;renderBody();
   openLinkEdit(id);
 }
+// 速达链接丝滑自定义拖拽（支持跨模块移动 + 模块内排序）
+let lkJustDragged=false;
+(function initLinkDrag(){
+  let drag=null;
+  const clean=()=>{
+    if(!drag)return;
+    drag.el?.classList.remove('dragging');
+    drag.hoverGroup?.classList.remove('drop-on');
+    drag.ghost?.remove();
+    drag.line?.remove();
+    document.body.classList.remove('lk-dragging');
+    window.removeEventListener('pointermove',onMove,true);
+    window.removeEventListener('pointerup',onUp,true);
+    window.removeEventListener('pointercancel',onCancel,true);
+    window.removeEventListener('keydown',onKey,true);
+    drag=null;
+  };
+  const onKey=e=>{if(e.key==='Escape'&&drag){e.preventDefault();e.stopPropagation();clean()}};
+  const placeGhost=(x,y)=>{if(drag?.ghost)drag.ghost.style.transform=`translate3d(${Math.round(x-drag.ox)}px,${Math.round(y-drag.oy)}px,0) scale(1.02)`};
+  const updateTarget=(cx,cy)=>{
+    const hits=document.elementsFromPoint(cx,cy);
+    const grp=hits.find(el=>el.classList&&el.classList.contains('lkgroup')&&el.dataset.cat)||null;
+    if(drag.hoverGroup&&drag.hoverGroup!==grp)drag.hoverGroup.classList.remove('drop-on');
+    drag.hoverGroup=grp;
+    if(!grp){drag.drop=null;if(drag.line)drag.line.style.display='none';return}
+    grp.classList.add('drop-on');
+    const cat=grp.dataset.cat;
+    const rows=[...grp.querySelectorAll('.lk[data-link-id]')].filter(r=>r!==drag.el);
+    const gr=grp.getBoundingClientRect();
+    let lineY=null,beforeId=null,afterId=null;
+    if(!rows.length){
+      const ul=grp.querySelector('.lkrows');
+      lineY=(ul?ul.getBoundingClientRect().top:gr.bottom-10)+4;
+    }else{
+      let placed=false;
+      for(const r of rows){
+        const rr=r.getBoundingClientRect();
+        if(cy<rr.top+rr.height/2){
+          lineY=rr.top-1;beforeId=r.dataset.linkId;placed=true;break;
+        }
+      }
+      if(!placed){
+        const last=rows[rows.length-1];
+        lineY=last.getBoundingClientRect().bottom+1;
+        afterId=last.dataset.linkId;
+      }
+    }
+    drag.drop={cat,beforeId,afterId};
+    if(drag.line){
+      drag.line.style.display='block';
+      drag.line.style.left=Math.round(gr.left+12)+'px';
+      drag.line.style.width=Math.round(Math.max(40,gr.width-24))+'px';
+      drag.line.style.top=Math.round(lineY)+'px';
+    }
+  };
+  const onMove=e=>{
+    if(!drag)return;
+    if(!drag.started){
+      if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5)return;
+      drag.started=true;
+      const r=drag.el.getBoundingClientRect();
+      drag.ox=drag.sx-r.left;drag.oy=drag.sy-r.top;
+      const g=document.createElement('div');
+      g.className='lk-ghost';
+      g.style.width=Math.round(r.width)+'px';
+      const a=drag.el.querySelector('a');
+      if(a)g.appendChild(a.cloneNode(true));
+      document.body.appendChild(g);
+      const ln=document.createElement('div');
+      ln.className='lk-drop-line';ln.style.display='none';
+      document.body.appendChild(ln);
+      drag.ghost=g;drag.line=ln;
+      drag.el.classList.add('dragging');
+      document.body.classList.add('lk-dragging');
+    }
+    e.preventDefault();
+    placeGhost(e.clientX,e.clientY);
+    const bodyEl=$('#body');
+    if(bodyEl){
+      const br=bodyEl.getBoundingClientRect();
+      if(e.clientY<br.top+36)bodyEl.scrollTop-=10;
+      else if(e.clientY>br.bottom-36)bodyEl.scrollTop+=10;
+    }
+    updateTarget(e.clientX,e.clientY);
+  };
+  const onUp=()=>{
+    if(!drag)return;
+    const d=drag;
+    if(d.started){
+      lkJustDragged=true;setTimeout(()=>{lkJustDragged=false},200);
+      if(d.drop){
+        const items=S.links.items;
+        const fromIdx=items.findIndex(x=>String(x.id)===String(d.id));
+        if(fromIdx>=0){
+          const [item]=items.splice(fromIdx,1);
+          const oldCat=item.cat;
+          item.cat=d.drop.cat;
+          if(d.drop.beforeId){
+            const idx=items.findIndex(x=>String(x.id)===String(d.drop.beforeId));
+            items.splice(idx>=0?idx:0,0,item);
+          }else if(d.drop.afterId){
+            const idx=items.findIndex(x=>String(x.id)===String(d.drop.afterId));
+            items.splice(idx>=0?idx+1:items.length,0,item);
+          }else{
+            items.unshift(item);
+          }
+          clean();
+          renderBody();
+          if(oldCat!==d.drop.cat){
+            const cn=S.links.cats.find(c=>c.id===d.drop.cat)?.text||'';
+            if(cn)toast(`已移到「${cn}」`);
+          }
+          return;
+        }
+      }
+    }
+    clean();
+  };
+  const onCancel=()=>clean();
+  notch.addEventListener('pointerdown',e=>{
+    if(e.button!==0||S.mode!=='links')return;
+    if(e.target.closest('.lkops,button,input,.lkedit'))return;
+    const li=e.target.closest('.lk[data-link-id]');
+    if(!li)return;
+    drag={el:li,id:li.dataset.linkId,cat:li.dataset.cat,sx:e.clientX,sy:e.clientY,ox:0,oy:0,started:false,ghost:null,line:null,hoverGroup:null,drop:null};
+    window.addEventListener('pointermove',onMove,true);
+    window.addEventListener('pointerup',onUp,true);
+    window.addEventListener('pointercancel',onCancel,true);
+    window.addEventListener('keydown',onKey,true);
+  });
+  notch.addEventListener('click',e=>{
+    if(lkJustDragged&&e.target.closest('.lk')){e.preventDefault();e.stopPropagation()}
+  },true);
+})();
 
 /* ---------- 密钥 ---------- */
 function keysHTML(){
@@ -2495,11 +2652,19 @@ notch.addEventListener('focusout',e=>{
   if(t.classList&&t.classList.contains('catname')){renameLifeCatQuiet(t);return}
   if(t.classList&&t.classList.contains('lke')){const id=t.dataset.id;
     setTimeout(()=>{const a=document.activeElement;if(a&&a.classList.contains('lke')&&a.dataset.id===id)return;if(S.links.editing===id)saveLinkEdit(id)},0);return}
-  // 添加网站 / 新建分类的输入框：没填内容就点到别处，直接收起
-  if(t.classList&&t.classList.contains('lkin2')&&!t.value.trim()){
+  // 添加网站 / 新建分类的输入框：填了内容点空白处直接提交（等同回车）；没填内容则收起
+  if(t.classList&&t.classList.contains('lkin2')){
     const cat=t.dataset.cat,isNew=t.id==='lkcatnew';
-    setTimeout(()=>{if(!t.isConnected||document.activeElement===t)return;
-      if(isNew?S.links.newCat:S.links.adding===cat){if(isNew)S.links.newCat=false;else S.links.adding=null;renderBody()}},150);
+    if(t.value.trim()){
+      setTimeout(()=>{
+        if(!t.isConnected||document.activeElement===t||t._submitted)return;
+        if(isNew){const v=t.value.trim();if(v&&S.links.newCat){t._submitted=true;S.links.cats.push({id:'c'+nid(),text:v});S.links.newCat=false;renderBody();toast(`已新建分类「${v}」`)}}
+        else if(t.id&&t.id.startsWith('lkadd-')&&S.links.adding===cat){addLinkTo(t,true)}
+      },0);
+    }else{
+      setTimeout(()=>{if(!t.isConnected||document.activeElement===t)return;
+        if(isNew?S.links.newCat:S.links.adding===cat){if(isNew)S.links.newCat=false;else S.links.adding=null;renderBody()}},150);
+    }
     return}
   if(t.classList&&t.classList.contains('inedit')){setTimeout(()=>{if(t.isConnected)saveEdit(t)},0);return}
   if(t.classList.contains('catin')&&t.dataset.old){setTimeout(()=>{if(t.isConnected&&document.activeElement!==t)renameLifeCat(t.dataset.old,t.value)},0);return}

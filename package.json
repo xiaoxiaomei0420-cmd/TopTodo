@@ -1,7 +1,7 @@
 {
   "name": "notch-todo",
   "productName": "NotchTodo",
-  "version": "0.1.20",
+  "version": "0.1.22",
   "description": "刘海待办：随手记下来，周五自动帮你写周报",
   "main": "main.js",
   "license": "MIT",
