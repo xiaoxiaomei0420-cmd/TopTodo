@@ -1,4 +1,4 @@
-# NotchTodo
+# Top Todo
 
 [简体中文](./README.md) | English
 
@@ -31,8 +31,8 @@ Jot down tasks and progress right from your Mac's notch, automatically compile w
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/xiaoxiaomei0420-cmd/notch-todo.git
-cd notch-todo
+git clone https://github.com/xiaoxiaomei0420-cmd/TopTodo.git
+cd TopTodo
 
 # 2. Install dependencies
 npm install

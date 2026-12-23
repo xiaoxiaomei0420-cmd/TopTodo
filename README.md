@@ -1,4 +1,4 @@
-# NotchTodo（刘海待办）
+# Top Todo（刘海待办）
 
 简体中文 | [English](./README_EN.md)
 
@@ -31,8 +31,8 @@
 
 ```bash
 # 1. 克隆仓库
-git clone https://github.com/xiaoxiaomei0420-cmd/notch-todo.git
-cd notch-todo
+git clone https://github.com/xiaoxiaomei0420-cmd/TopTodo.git
+cd TopTodo
 
 # 2. 安装依赖
 npm install
