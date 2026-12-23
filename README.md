@@ -12,8 +12,8 @@
 
 无需配置开发环境，直接前往 **[Releases 最新版本页面](https://github.com/xiaoxiaomei0420-cmd/TopTodo/releases/latest)** 下载 `.dmg` 安装包：
 
-- **Apple 芯片（M1 / M2 / M3 / M4）**：下载 `NotchTodo-x.x.x-arm64.dmg`
-- **Intel 芯片**：下载 `NotchTodo-x.x.x-x64.dmg`
+- **Apple 芯片（M1 / M2 / M3 / M4）**：下载 `TopTodo-x.x.x-arm64.dmg`
+- **Intel 芯片**：下载 `TopTodo-x.x.x-x64.dmg`
   > 不确定芯片型号？点击 Mac 左上角 ** → 关于本机**，查看「芯片 / 处理器」一行。
 
 ### 安装步骤

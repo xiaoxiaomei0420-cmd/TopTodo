@@ -12,8 +12,8 @@ Jot down tasks and progress right from your Mac's notch, automatically compile w
 
 Download the pre-built `.dmg` installer directly from the **[Latest Release](https://github.com/xiaoxiaomei0420-cmd/TopTodo/releases/latest)** page:
 
-- **Apple Silicon (M1 / M2 / M3 / M4)**: `NotchTodo-x.x.x-arm64.dmg`
-- **Intel Mac**: `NotchTodo-x.x.x-x64.dmg`
+- **Apple Silicon (M1 / M2 / M3 / M4)**: `TopTodo-x.x.x-arm64.dmg`
+- **Intel Mac**: `TopTodo-x.x.x-x64.dmg`
 
 ### Installation
 1. Open the downloaded `.dmg` and drag **NotchTodo** into **Applications**.
