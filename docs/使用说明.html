@@ -41,7 +41,7 @@ footer{margin-top:56px;color:var(--mute);font-size:13px}
 <h2 id="install">一、安装</h2>
 <ol class="steps">
 <li><b>选对安装包。</b>点屏幕左上角苹果图标 → 关于本机，看「芯片」那一行：写着 Apple M1/M2/M3/M4 的装 <code>arm64</code> 版，写着 Intel 的装 <code>x64</code> 版。</li>
-<li><b>拖进「应用程序」。</b>双击 DMG，把「NotchTodo」拖到旁边的「应用程序」文件夹。</li>
+<li><b>拖进「应用程序」。</b>双击 DMG，把「Top Todo」（<code>NotchTodo.app</code>）拖到旁边的「应用程序」文件夹。</li>
 <li><b>第一次打开会被系统拦一下。</b>这个 App 没有经过苹果公证，系统会提示「无法验证开发者」或「已损坏」。打开「终端」（按 <kbd>⌘ 空格</kbd> 搜「终端」），粘贴下面这行回车，再打开 App 就好了。只需要做一次：
 <pre>xattr -dr com.apple.quarantine /Applications/NotchTodo.app</pre></li>
 <li><b>开始用。</b>打开后它不会出现在程序坞里，而是贴在屏幕顶部的刘海上。点一下刘海就展开，菜单栏右侧也有一个小刘海图标。没有刘海的 Mac 会在屏幕顶部中间显示一个小黑条。</li>
@@ -107,7 +107,7 @@ footer{margin-top:56px;color:var(--mute);font-size:13px}
 <li>所有内容都只存在你自己的电脑上，不联网同步。</li>
 <li>位置：<code>~/Library/Application Support/NotchTodo/</code>，每天自动备份一份，保留 7 天。设置里的「打开文件夹」或菜单栏图标里的「打开数据文件夹」能直接打开。</li>
 <li>换电脑：把这个文件夹整个复制过去。（AI 润色的 Key 是加密存的，换电脑要重新填。）</li>
-<li>卸载：菜单栏图标 → 退出，把「应用程序」里的 NotchTodo 拖进废纸篓。想连数据一起删，再删掉上面那个文件夹。</li>
+<li>卸载：菜单栏图标 → 退出，把「应用程序」里的 Top Todo（<code>NotchTodo.app</code>）拖进废纸篓。想连数据一起删，再删掉上面那个文件夹。</li>
 </ul>
 
 <h2 id="faq">六、常见问题</h2>

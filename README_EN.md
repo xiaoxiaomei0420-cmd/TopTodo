@@ -16,12 +16,12 @@ Download the pre-built `.dmg` installer directly from the **[Latest Release](htt
 - **Intel Mac**: `TopTodo-x.x.x-x64.dmg`
 
 ### Installation
-1. Open the downloaded `.dmg` and drag **NotchTodo** into **Applications**.
+1. Open the downloaded `.dmg` and drag **Top Todo** (`NotchTodo.app`) into **Applications**.
 2. Because the app is not notarized with an Apple Developer certificate, if macOS blocks the first launch ("app is damaged" or "unidentified developer"), run this once in Terminal:
    ```bash
    xattr -dr com.apple.quarantine /Applications/NotchTodo.app
    ```
-3. Launch **NotchTodo**, then click your Mac's notch area or press `⌥ Space` to toggle the panel.
+3. Launch **Top Todo**, then click your Mac's notch area or press `⌥ Space` to toggle the panel.
 
 ---
 
@@ -64,7 +64,7 @@ npm start
 npm run dist
 ```
 
-The generated `.dmg` installer will appear in `dist/`. Drag **NotchTodo** into `Applications`.
+The generated `.dmg` installer will appear in `dist/`. Drag **Top Todo** (`NotchTodo.app`) into `Applications`.
 
 > Because the app is not notarized with an Apple Developer certificate, if macOS blocks the first launch, run:
 > ```bash

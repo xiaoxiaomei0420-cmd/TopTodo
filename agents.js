@@ -17,7 +17,7 @@ const hookScript = () => path.join(hookDir(), 'agent-notify.sh');
 const codexPrev = () => path.join(hookDir(), 'codex-prev.sh');
 
 const SCRIPT = `#!/bin/sh
-# 刘海待办（NotchTodo）的 AI 助手完成提醒钩子。用法：agent-notify.sh 工具 事件 [JSON]
+# Top Todo（刘海待办）的 AI 助手完成提醒钩子。用法：agent-notify.sh 工具 事件 [JSON]
 # 必须安静地成功退出，不能影响 Claude Code / Codex / Gemini / Antigravity 本身。
 SRC="$1"; EV="$2"
 if [ -n "$3" ]; then BODY="$3"; else BODY=$(cat 2>/dev/null); fi
