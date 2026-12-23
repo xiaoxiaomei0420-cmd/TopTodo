@@ -8,6 +8,23 @@ Jot down tasks and progress right from your Mac's notch, automatically compile w
 
 ---
 
+## Download & Install (Recommended)
+
+Download the pre-built `.dmg` installer directly from the **[Latest Release](https://github.com/xiaoxiaomei0420-cmd/TopTodo/releases/latest)** page:
+
+- **Apple Silicon (M1 / M2 / M3 / M4)**: `NotchTodo-x.x.x-arm64.dmg`
+- **Intel Mac**: `NotchTodo-x.x.x-x64.dmg`
+
+### Installation
+1. Open the downloaded `.dmg` and drag **NotchTodo** into **Applications**.
+2. Because the app is not notarized with an Apple Developer certificate, if macOS blocks the first launch ("app is damaged" or "unidentified developer"), run this once in Terminal:
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/NotchTodo.app
+   ```
+3. Launch **NotchTodo**, then click your Mac's notch area or press `⌥ Space` to toggle the panel.
+
+---
+
 ## Key Features
 
 - **Native Notch Integration**: Matches your Mac's physical notch dimensions (gracefully falls back to a slim top bar on non-notch Macs). Click the notch, use the menu bar icon, or press `⌥ Space` to toggle smoothly.

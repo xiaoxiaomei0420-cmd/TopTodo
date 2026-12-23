@@ -8,6 +8,24 @@
 
 ---
 
+## 直接下载安装（推荐）
+
+无需配置开发环境，直接前往 **[Releases 最新版本页面](https://github.com/xiaoxiaomei0420-cmd/TopTodo/releases/latest)** 下载 `.dmg` 安装包：
+
+- **Apple 芯片（M1 / M2 / M3 / M4）**：下载 `NotchTodo-x.x.x-arm64.dmg`
+- **Intel 芯片**：下载 `NotchTodo-x.x.x-x64.dmg`
+  > 不确定芯片型号？点击 Mac 左上角 ** → 关于本机**，查看「芯片 / 处理器」一行。
+
+### 安装步骤
+1. 双击下载好的 `.dmg` 文件，将 **NotchTodo** 拖进 **Applications（应用程序）** 文件夹。
+2. 由于个人开源软件未购买 Apple 开发者公证，**首次打开**如系统提示「已损坏，无法打开」或「无法验证开发者」，请打开「终端」粘贴并回车执行下面这行命令（只需执行一次）：
+   ```bash
+   xattr -dr com.apple.quarantine /Applications/NotchTodo.app
+   ```
+3. 之后即可像普通软件一样打开，点击屏幕顶部刘海区域或按 `⌥ Space` 即可展开使用。
+
+---
+
 ## 核心特性
 
 - **原生刘海交互**：贴合 macOS 物理刘海尺寸（无刘海 Mac 自动回退为顶部窄条），点击刘海区域、菜单栏图标或按 `⌥ Space` 即可平滑展开/收起。
